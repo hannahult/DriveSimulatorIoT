@@ -1,0 +1,60 @@
+﻿
+using DriveIoT.Shared.Models;
+
+namespace DriveIoT.Analytics
+{
+    internal class Program
+    {
+        static async Task Main(string[] args)
+        {
+            Console.WriteLine("DriveIoT Analytics");
+            var channelId = "3124431";
+            var client = new ThingSpeakClient(channelId!);
+
+            Console.WriteLine("[1]Get latest 24 ours of data");
+            Console.WriteLine("[2]Get latest 100 data points");
+            Console.WriteLine("Select an option: ");
+            var option = Console.ReadKey();
+
+            var data = new List<TelemetryData>();
+
+            switch (option.KeyChar)
+            {
+                case '1':
+                    data = await client.GetLatestDataAsync(); // Fetch 24 hours data
+                    break;
+                case '2':
+                    data = await client.GetDataLast24HoursAsync(); // Fetch 100 data points
+                    break;
+                default:
+                    Console.WriteLine("\nInvalid option. Exiting.");
+                    return;
+            }
+
+            if (data.Count == 0)
+            {
+                Console.WriteLine("No telemetry data retrieved.");
+                return;
+            }
+
+            // Basic Analytics
+            Console.WriteLine($"\nNumber of data points: {data.Count}");
+            var avgSpeed = data.Average(d => d.Speed);
+            var avgRpm = data.Average(d => d.Rpm);
+            var avgFuel = data.Average(d => d.FuelLevel);
+            var avgTemp = data.Average(d => d.EngineTemp);
+
+            Console.WriteLine($"Average Speed: {avgSpeed:F2} km/h");
+            Console.WriteLine($"Average RPM: {avgRpm:F2}");
+            Console.WriteLine($"Average Fuel Level: {avgFuel:F2} %");
+            Console.WriteLine($"Average Engine Temperature: {avgTemp:F2} °C");
+
+            var maxSpeed = data.Max(d => d.Speed);
+            var maxTemp = data.Max(d => d.EngineTemp);
+
+            Console.WriteLine($"Max Speed: {maxSpeed:F2} km/h");
+            Console.WriteLine($"Max Engine Temperature: {maxTemp:F2} °C");
+
+        }
+    }
+}
