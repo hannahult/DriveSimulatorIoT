@@ -1,4 +1,4 @@
-﻿namespace DriveSimulatorIoT
+﻿namespace DriveIoT.Simulator
 {
     internal class Program
     {
