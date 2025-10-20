@@ -2,12 +2,15 @@
 {
     internal class Program
     {
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             Console.WriteLine("Connectin to Car Simulator...");
 
             Car car = new Car();
-            car.StartSimulation();
+            await car.StartSimulation();
+
+            Console.WriteLine("Simulation ended. Press any key to exit.");
+            Console.ReadKey();
         }
     }
 }

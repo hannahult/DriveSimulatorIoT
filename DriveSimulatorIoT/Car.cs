@@ -1,9 +1,10 @@
-﻿using System;
+﻿using DriveIoT.Shared.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using DriveIoT.Shared.Models;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DriveIoT.Simulator
 {
@@ -28,7 +29,7 @@ namespace DriveIoT.Simulator
         private readonly string _thingSpeakUrl = "https://api.thingspeak.com/update";
 
         // Main simulation loop
-        public async void StartSimulation()
+        public async Task StartSimulation()
         {
             Console.WriteLine("Starting car telemetry simulation...");
             var startTime = DateTime.Now;
@@ -54,6 +55,8 @@ namespace DriveIoT.Simulator
 
                 Console.WriteLine($"Time: {elapsedTime.TotalSeconds:F0}s | Speed: {_currentSpeed:F0} km/h | RPM: {_currentRpm:F0} | Fuel: {_currentFuelLevel:F1}%");
 
+                //Send data to ThingSpeak
+                await SendDataToThingSpeak(data);
 
                 Thread.Sleep(TimeSpan.FromSeconds(UpdateIntervalSeconds));
             }
@@ -123,6 +126,25 @@ namespace DriveIoT.Simulator
             double speedFactor = _currentSpeed / MaxSpeed;
             double temp = baseTemp + (speedFactor * _random.Next(0, 15));
             return Math.Max(80, Math.Min(110, temp));
+        }
+
+        private async Task SendDataToThingSpeak(TelemetryData data)
+        {
+            var queryString = $"?api_key={_thingSpeakWriteKey}" +
+                              $"&field1={data.Speed}" +
+                              $"&field2={data.Rpm}" +
+                              $"&field3={data.FuelLevel}" +
+                              $"&field4={data.EngineTemp}";
+
+            var response = await _httpClient.GetAsync($"{_thingSpeakUrl}{queryString}");
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"ThingSpeak upload failed: {response.StatusCode}");
+            }
+            else
+            {
+                Console.WriteLine("Data sent to ThingSpeak!");
+            }
         }
 
 
