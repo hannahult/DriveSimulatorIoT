@@ -4,7 +4,10 @@
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Hello, World!");
+            Console.WriteLine("Connectin to Car Simulator...");
+
+            Car car = new Car();
+            car.StartSimulation();
         }
     }
 }
