@@ -156,7 +156,16 @@ namespace DriveIoT.Simulator
                 Console.WriteLine("Data sent to ThingSpeak!");
             }
         }
-
-
+        private string? GenerateObdCode()
+        {
+            // 10% chance of create error code
+            if (_random.Next(0, 10) == 0)
+            {
+                var randomCode = _obdCodes[_random.Next(_obdCodes.Count)];
+                Console.WriteLine($"Error code genereted: {randomCode.Code} - {randomCode.Description}");
+                return randomCode.Code;
+            }
+            return null;
+        }
     }
 }
