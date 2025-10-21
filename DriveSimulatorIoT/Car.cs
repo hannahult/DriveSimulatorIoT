@@ -60,7 +60,7 @@ namespace DriveIoT.Simulator
                     Speed = Math.Round(_currentSpeed, 2),
                     Rpm = Math.Round(_currentRpm, 2),
                     FuelLevel = Math.Round(_currentFuelLevel, 2),
-                    EngineTemp = Math.Round(GenerateEngineTemperature(), 2)
+                    EngineTemp = Math.Round(GenerateEngineTemperature(), 2),
                     ObdCode = GenerateObdCode()
                 };
 

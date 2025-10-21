@@ -68,6 +68,7 @@ namespace DriveIoT.Analytics
                 foreach (var code in errorCodes)
                 {
                     Console.WriteLine($"- {code}");
+
                 }
             }
             else
