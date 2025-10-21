@@ -55,6 +55,26 @@ namespace DriveIoT.Analytics
             Console.WriteLine($"Max Speed: {maxSpeed:F2} km/h");
             Console.WriteLine($"Max Engine Temperature: {maxTemp:F2} °C");
 
+            // OBD Error Codes Analysis
+            var errorCodes = data
+                             .Where(d => !string.IsNullOrEmpty(d.ObdCode))
+                             .Select(d => d.ObdCode)
+                             .Distinct()
+                             .ToList();
+
+            if (errorCodes.Any())
+            {
+                Console.WriteLine("OBD Error Codes encountered:");
+                foreach (var code in errorCodes)
+                {
+                    Console.WriteLine($"- {code}");
+                }
+            }
+            else
+            {
+                Console.WriteLine("No OBD Error Codes encountered.");
+            }
+
         }
     }
 }

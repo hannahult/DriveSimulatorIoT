@@ -62,12 +62,15 @@ namespace DriveIoT.Analytics
                         double.TryParse(feed.GetProperty("field3").GetString(), out double fuel) &&
                         double.TryParse(feed.GetProperty("field4").GetString(), out double temp))
                     {
+                        string? obdCode = feed.GetProperty("field5").GetString();
+
                         dataList.Add(new TelemetryData
                         {
                             Speed = speed,
                             Rpm = rpm,
                             FuelLevel = fuel,
                             EngineTemp = temp,
+                            ObdCode = string.IsNullOrEmpty(obdCode) ? null : obdCode,
                             Timestamp = DateTime.Parse(feed.GetProperty("created_at").GetString()!)
                         });
                     }
