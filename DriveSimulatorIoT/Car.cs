@@ -28,6 +28,16 @@ namespace DriveIoT.Simulator
         private readonly string _thingSpeakWriteKey = "WOGDVIQE23MR3DJD";
         private readonly string _thingSpeakUrl = "https://api.thingspeak.com/update";
 
+        // OBD-Codes
+        private readonly List<(string Code, string Description)> _obdCodes = new()
+        {
+            ("P0300", "Random/Multiple Cylinder Misfire Detected"),
+            ("P0420", "Catalyst System Efficiency Below Threshold"),
+            ("P0171", "System Too Lean (Bank 1)"),
+            ("P0113", "Intake Air Temperature Sensor High Input"),
+            ("P0128", "Coolant Thermostat Below Regulating Temperature")
+        };
+
         // Main simulation loop
         public async Task StartSimulation()
         {
