@@ -61,6 +61,7 @@ namespace DriveIoT.Simulator
                     Rpm = Math.Round(_currentRpm, 2),
                     FuelLevel = Math.Round(_currentFuelLevel, 2),
                     EngineTemp = Math.Round(GenerateEngineTemperature(), 2)
+                    ObdCode = GenerateObdCode()
                 };
 
                 Console.WriteLine($"Time: {elapsedTime.TotalSeconds:F0}s | Speed: {_currentSpeed:F0} km/h | RPM: {_currentRpm:F0} | Fuel: {_currentFuelLevel:F1}%");
@@ -144,7 +145,8 @@ namespace DriveIoT.Simulator
                               $"&field1={data.Speed}" +
                               $"&field2={data.Rpm}" +
                               $"&field3={data.FuelLevel}" +
-                              $"&field4={data.EngineTemp}";
+                              $"&field4={data.EngineTemp}" +
+                              (data.ObdCode !=null ? $"&field5={data.ObdCode}" : ""); //Sendin ObdCode if it exists
 
             var response = await _httpClient.GetAsync($"{_thingSpeakUrl}{queryString}");
             if (!response.IsSuccessStatusCode)
