@@ -60,7 +60,9 @@ namespace DriveIoT.Analytics
                     if (double.TryParse(feed.GetProperty("field1").GetString(), out double speed) &&
                         double.TryParse(feed.GetProperty("field2").GetString(), out double rpm) &&
                         double.TryParse(feed.GetProperty("field3").GetString(), out double fuel) &&
-                        double.TryParse(feed.GetProperty("field4").GetString(), out double temp))
+                        double.TryParse(feed.GetProperty("field4").GetString(), out double temp) &&
+                        double.TryParse(feed.GetProperty("field6").GetString(), out double lat) &&
+                        double.TryParse(feed.GetProperty("field7").GetString(), out double lon))
                     {
                         string? obdCode = feed.GetProperty("field5").GetString();
 
@@ -71,6 +73,8 @@ namespace DriveIoT.Analytics
                             FuelLevel = fuel,
                             EngineTemp = temp,
                             ObdCode = string.IsNullOrEmpty(obdCode) ? null : obdCode,
+                            Latitude = lat,
+                            Longitude = lon,
                             Timestamp = DateTime.Parse(feed.GetProperty("created_at").GetString()!)
                         });
                     }
