@@ -22,6 +22,8 @@ namespace DriveIoT.Simulator
         private double _currentSpeed = 0;
         private double _currentRpm = IdleRpm;
         private double _currentFuelLevel = 100.0; // Starts at 100%
+        private double _latitude = 59.3293;
+        private double _longitude = 18.0686;
         private readonly Random _random = new Random();
 
         private readonly HttpClient _httpClient = new HttpClient();
@@ -54,6 +56,7 @@ namespace DriveIoT.Simulator
                 }
 
                 SimulateTrip();
+                UpdateGpsCoordinates();
 
                 var data = new TelemetryData
                 {
@@ -61,7 +64,9 @@ namespace DriveIoT.Simulator
                     Rpm = Math.Round(_currentRpm, 2),
                     FuelLevel = Math.Round(_currentFuelLevel, 2),
                     EngineTemp = Math.Round(GenerateEngineTemperature(), 2),
-                    ObdCode = GenerateObdCode()
+                    ObdCode = GenerateObdCode(),
+                    Latitude = Math.Round(_latitude, 6),
+                    Longitude = Math.Round(_longitude, 6),
                 };
 
                 Console.WriteLine($"Time: {elapsedTime.TotalSeconds:F0}s | Speed: {_currentSpeed:F0} km/h | RPM: {_currentRpm:F0} | Fuel: {_currentFuelLevel:F1}%");
@@ -139,6 +144,7 @@ namespace DriveIoT.Simulator
             return Math.Max(80, Math.Min(110, temp));
         }
 
+        // Sends telemetry data to ThingSpeak
         private async Task SendDataToThingSpeak(TelemetryData data)
         {
             var queryString = $"?api_key={_thingSpeakWriteKey}" +
@@ -146,7 +152,9 @@ namespace DriveIoT.Simulator
                               $"&field2={data.Rpm}" +
                               $"&field3={data.FuelLevel}" +
                               $"&field4={data.EngineTemp}" +
-                              (data.ObdCode !=null ? $"&field5={data.ObdCode}" : ""); //Sendin ObdCode if it exists
+                              (data.ObdCode !=null ? $"&field5={data.ObdCode}" : "") + //Addin ObdCode if it exists
+                              $"&field6={data.Latitude}" +
+                              $"&field7={data.Longitude}"; 
 
             var response = await _httpClient.GetAsync($"{_thingSpeakUrl}{queryString}");
             if (!response.IsSuccessStatusCode)
@@ -158,6 +166,8 @@ namespace DriveIoT.Simulator
                 Console.WriteLine("Data sent to ThingSpeak!");
             }
         }
+
+        // Randomly generates an OBD error code with a certain probability
         private string? GenerateObdCode()
         {
             // 10% chance of create error code
@@ -168,6 +178,16 @@ namespace DriveIoT.Simulator
                 return randomCode.Code;
             }
             return null;
+        }
+
+        // Updates GPS coordinates slightly to simulate movement
+        private void UpdateGpsCoordinates()
+        {
+            double latChange = (_random.NextDouble() - 0.5) * 0.0001;
+            double lonChange = (_random.NextDouble() - 0.5) * 0.0001;
+
+            _latitude += latChange;
+            _longitude += lonChange;
         }
     }
 }
