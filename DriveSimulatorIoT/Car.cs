@@ -22,9 +22,9 @@ namespace DriveIoT.Simulator
         private double _currentSpeed = 0;
         private double _currentRpm = IdleRpm;
         private double _currentFuelLevel = 100.0; // Starts at 100%
+        private readonly Random _random = new Random();
         private double _latitude = 59.3293;
         private double _longitude = 18.0686;
-        private readonly Random _random = new Random();
 
         private readonly HttpClient _httpClient = new HttpClient();
         private readonly string _thingSpeakWriteKey = "WOGDVIQE23MR3DJD";
@@ -56,7 +56,7 @@ namespace DriveIoT.Simulator
                 }
 
                 SimulateTrip();
-                UpdateGpsCoordinates();
+                UpdateGpsCoordinates(_currentSpeed, UpdateIntervalSeconds);
 
                 var data = new TelemetryData
                 {
@@ -69,7 +69,7 @@ namespace DriveIoT.Simulator
                     Longitude = Math.Round(_longitude, 6),
                 };
 
-                Console.WriteLine($"Time: {elapsedTime.TotalSeconds:F0}s | Speed: {_currentSpeed:F0} km/h | RPM: {_currentRpm:F0} | Fuel: {_currentFuelLevel:F1}%");
+                Console.WriteLine($"Time: {elapsedTime.TotalSeconds:F0}s | Speed: {_currentSpeed:F0} km/h | RPM: {_currentRpm:F0} | Fuel: {_currentFuelLevel:F1}% | Position: {Math.Round(_latitude, 6)},{Math.Round(_longitude, 6)}");
 
                 //Send data to ThingSpeak
                 await SendDataToThingSpeak(data);
@@ -180,14 +180,23 @@ namespace DriveIoT.Simulator
             return null;
         }
 
-        // Updates GPS coordinates slightly to simulate movement
-        private void UpdateGpsCoordinates()
+        // Update coordinates based on speed and random direction changes
+        private void UpdateGpsCoordinates(double speedKmh, int intervalSeconds)
         {
-            double latChange = (_random.NextDouble() - 0.5) * 0.0001;
-            double lonChange = (_random.NextDouble() - 0.5) * 0.0001;
+            // Calculate distance
+            double speedMs = _currentSpeed / 3.6;
+            double distance = speedMs * intervalSeconds;
 
-            _latitude += latChange;
-            _longitude += lonChange;
+            // Caltulatce circa degrees, 1 degrees = ca 111000m
+            double deltaDegrees = distance / 111000.0;
+
+            // Tweak direction of car
+            double directionLat = (_random.NextDouble() - 0.5) * 0.5;
+            double directionLon = (_random.NextDouble() - 0.5) * 0.5;
+
+            // Move car proportionally of speed
+            _latitude += deltaDegrees * (1 + directionLat);
+            _longitude += deltaDegrees * (1 + directionLon);
         }
     }
 }

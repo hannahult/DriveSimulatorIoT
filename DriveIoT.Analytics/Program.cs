@@ -76,6 +76,12 @@ namespace DriveIoT.Analytics
                 Console.WriteLine("No OBD Error Codes encountered.");
             }
 
+            // GPS coordinates
+            var start = data.First();
+            var last = data.Last();
+            Console.WriteLine($"\nStart position for car {start.Latitude:F6}, {start.Longitude:F6}");
+            Console.WriteLine($"\nLast position for car {last.Latitude:F6}, {last.Longitude:F6}");
+
         }
     }
 }
