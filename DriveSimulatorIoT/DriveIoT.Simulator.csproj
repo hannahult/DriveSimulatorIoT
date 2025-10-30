@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Polly" Version="8.6.4" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DriveIoT.Shared\DriveIoT.Shared.csproj" />
   </ItemGroup>
 

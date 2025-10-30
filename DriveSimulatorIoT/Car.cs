@@ -152,7 +152,7 @@ namespace DriveIoT.Simulator
                               $"&field2={data.Rpm}" +
                               $"&field3={data.FuelLevel}" +
                               $"&field4={data.EngineTemp}" +
-                              (data.ObdCode !=null ? $"&field5={data.ObdCode}" : "") + //Addin ObdCode if it exists
+                              (data.ObdCode !=null ? $"&field5={data.ObdCode}" : "") + //Adding ObdCode if it exists
                               $"&field6={data.Latitude}" +
                               $"&field7={data.Longitude}"; 
 
