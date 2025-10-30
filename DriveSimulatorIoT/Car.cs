@@ -30,6 +30,11 @@ namespace DriveIoT.Simulator
         private readonly string _thingSpeakWriteKey = "WOGDVIQE23MR3DJD";
         private readonly string _thingSpeakUrl = "https://api.thingspeak.com/update";
 
+        // Retry mechanism
+        private readonly Queue<TelemetryData> _retryQueue = new();
+        private const int MaxRetryAttempts = 3;
+        private const int RetryDelaySeconds = 5;
+
         // OBD-Codes
         private readonly List<(string Code, string Description)> _obdCodes = new()
         {
@@ -71,8 +76,11 @@ namespace DriveIoT.Simulator
 
                 Console.WriteLine($"Time: {elapsedTime.TotalSeconds:F0}s | Speed: {_currentSpeed:F0} km/h | RPM: {_currentRpm:F0} | Fuel: {_currentFuelLevel:F1}% | Position: {Math.Round(_latitude, 6)},{Math.Round(_longitude, 6)}");
 
-                //Send data to ThingSpeak
+                // Send data to ThingSpeak
                 await SendDataToThingSpeak(data);
+
+                // Process any queued data
+                await ProcessRetryQueueAsync();
 
                 Thread.Sleep(TimeSpan.FromSeconds(UpdateIntervalSeconds));
             }
@@ -145,7 +153,7 @@ namespace DriveIoT.Simulator
         }
 
         // Sends telemetry data to ThingSpeak
-        private async Task SendDataToThingSpeak(TelemetryData data)
+        private async Task SendDataToThingSpeak(TelemetryData data, int attempt = 1)
         {
             var queryString = $"?api_key={_thingSpeakWriteKey}" +
                               $"&field1={data.Speed}" +
@@ -154,16 +162,43 @@ namespace DriveIoT.Simulator
                               $"&field4={data.EngineTemp}" +
                               (data.ObdCode !=null ? $"&field5={data.ObdCode}" : "") + //Adding ObdCode if it exists
                               $"&field6={data.Latitude}" +
-                              $"&field7={data.Longitude}"; 
+                              $"&field7={data.Longitude}";
 
-            var response = await _httpClient.GetAsync($"{_thingSpeakUrl}{queryString}");
-            if (!response.IsSuccessStatusCode)
+            try
             {
-                Console.WriteLine($"ThingSpeak upload failed: {response.StatusCode}");
-            }
-            else
-            {
+                var response = await _httpClient.GetAsync($"{_thingSpeakUrl}{queryString}");
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new HttpRequestException($"Upload failed: {response.StatusCode}");
+                }
+
                 Console.WriteLine("Data sent to ThingSpeak!");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error sending data: {ex.Message}");
+
+                if (attempt < MaxRetryAttempts)
+                {
+                    Console.WriteLine($"Retrying in {RetryDelaySeconds} seconds... (Attempt {attempt + 1})");
+                    await Task.Delay(TimeSpan.FromSeconds(RetryDelaySeconds));
+                    await SendDataToThingSpeak(data, attempt + 1);
+                }
+                else
+                {
+                    Console.WriteLine("Max retry attempts reached. Adding to local queue.");
+                    _retryQueue.Enqueue(data);
+                }
+            }
+        }
+
+        // Processes the retry queue to resend failed data
+        private async Task ProcessRetryQueueAsync()
+        {
+            while (_retryQueue.Count > 0)
+            {
+                var item = _retryQueue.Dequeue();
+                await SendDataToThingSpeak(item);
             }
         }
 
