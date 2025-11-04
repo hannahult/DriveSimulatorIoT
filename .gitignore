@@ -10,6 +10,11 @@
 *.userosscache
 *.sln.docstates
 
+.env
+DriveIoT.Simulator/.env
+DriveIoT.Analytics/.env
+
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

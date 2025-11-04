@@ -27,7 +27,7 @@ namespace DriveIoT.Simulator
         private double _longitude = 18.0686;
 
         private readonly HttpClient _httpClient = new HttpClient();
-        private readonly string _thingSpeakWriteKey = "WOGDVIQE23MR3DJD";
+        private readonly string _thingSpeakWriteKey = Environment.GetEnvironmentVariable("THINGSPEAK_WRITE_KEY");;
         private readonly string _thingSpeakUrl = "https://api.thingspeak.com/update";
 
         // Retry mechanism

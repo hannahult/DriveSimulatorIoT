@@ -1,5 +1,6 @@
 ﻿
 using DriveIoT.Shared.Models;
+using DotNetEnv;
 
 namespace DriveIoT.Analytics
 {
@@ -7,6 +8,8 @@ namespace DriveIoT.Analytics
     {
         static async Task Main(string[] args)
         {
+            Env.Load();
+
             Console.WriteLine("DriveIoT Analytics");
             var channelId = "3124431";
             var client = new ThingSpeakClient(channelId!);

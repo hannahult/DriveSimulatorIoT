@@ -12,6 +12,8 @@ namespace DriveIoT.Analytics
     {
         private readonly string _channelId;
         private readonly HttpClient _httpClient = new();
+        private readonly string _thingSpeakReadKey = Environment.GetEnvironmentVariable("THINGSPEAK_READ_KEY");
+
 
         public ThingSpeakClient(string channelId)
         {
@@ -22,7 +24,7 @@ namespace DriveIoT.Analytics
         {
             try
             {
-                string url = $"https://api.thingspeak.com/channels/{_channelId}/feeds.json?api_key=UT0O9I29XX4R8RGV&results=100";
+                string url = $"https://api.thingspeak.com/channels/{_channelId}/feeds.json?api_key={_thingSpeakReadKey}&results=100";
                 return await FetchDataAsync(url);
             }
             catch (Exception ex)
@@ -36,7 +38,7 @@ namespace DriveIoT.Analytics
             try
             {
                 var startTime = DateTime.UtcNow.AddHours(-24).ToString("yyyy-MM-ddTHH:mm:ssZ");
-                string url = $"https://api.thingspeak.com/channels/{_channelId}/feeds.json?api_key=UT0O9I29XX4R8RGV&start={startTime}";
+                string url = $"https://api.thingspeak.com/channels/{_channelId}/feeds.json?api_key={_thingSpeakReadKey}&start={startTime}";
                 return await FetchDataAsync(url);
             }
             catch (Exception ex)
